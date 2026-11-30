@@ -10,8 +10,6 @@ from deps import get_my_house_id
 
 router = APIRouter(prefix="/groceries", tags=["Groceries"])
 
-# The "status" column (running low / out) is made by add_grocery_status.sql.
-# Until Razvan has run it on Azure, the list keeps working and every item shows as "low".
 _status_column_ready = False
 
 
