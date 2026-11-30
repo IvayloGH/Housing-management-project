@@ -1,3 +1,4 @@
+IF OBJECT_ID('face_login','U') IS NOT NULL DROP TABLE [face_login];
 -- Student housing database for Azure SQL Database (Microsoft SQL Server / T-SQL)
 -- Converted from Razvan's MariaDB dump (student_housing.sql).
 -- Safe to run more than once: it drops and recreates every table.
@@ -1322,3 +1323,14 @@ COMMIT TRANSACTION;
 
 -- Quick check: should show users 1, house 20, bills 1040, records 29
 SELECT 'users' AS [table], COUNT(*) AS [rows] FROM [users] UNION ALL SELECT 'house', COUNT(*) FROM [house] UNION ALL SELECT 'bills', COUNT(*) FROM [bills] UNION ALL SELECT 'records', COUNT(*) FROM [records];
+
+-- Face login: one encrypted face template per user (removed with the user)
+IF OBJECT_ID('face_login', 'U') IS NULL
+BEGIN
+    CREATE TABLE [face_login] (
+        [user_id]    INT            NOT NULL PRIMARY KEY
+                     REFERENCES [users]([user_id]) ON DELETE CASCADE,
+        [template]   VARBINARY(MAX) NOT NULL,
+        [created_at] DATETIME2      NOT NULL DEFAULT SYSUTCDATETIME()
+    );
+END;
