@@ -2,7 +2,6 @@
 // Every page asks the backend through api(...) below, so the address, the login token
 // and the error messages are handled in one place.
 
-// Where the backend runs. Change it in frontend/.env.local (see .env.example).
 export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 // The login token is kept in the browser, so you stay logged in after a refresh.
