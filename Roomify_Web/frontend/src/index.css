@@ -2672,3 +2672,16 @@ textarea {
   height: 1px;
   background: #cfccc8;
 }
+
+/* Tenant: the progress of a report (ReportStatus) */
+.report-status {
+  display: block;
+  margin-top: 4px;
+}
+
+.report-status .waiting-steps {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
