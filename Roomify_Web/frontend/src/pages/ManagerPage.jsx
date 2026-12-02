@@ -56,9 +56,14 @@ function ManagerPage() {
               { value: ALL_HOUSES, label: 'All houses' },
               ...chipHouses.map((h) => ({ value: h.house_id, label: h.address })),
               ...(hiddenCount > 0 ? [{ value: 'more', label: '+ ' + hiddenCount + ' more' }] : []),
+              ...(allChips && houses.length > FIRST_HOUSES ? [{ value: 'less', label: 'Show less' }] : []),
             ]}
             value={house}
-            onChange={(value) => (value === 'more' ? setAllChips(true) : setHouse(value))}
+            onChange={(value) => {
+              if (value === 'more') setAllChips(true)
+              else if (value === 'less') setAllChips(false)
+              else setHouse(value)
+            }}
           />
         }
       />
