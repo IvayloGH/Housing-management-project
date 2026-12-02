@@ -2316,6 +2316,24 @@ textarea {
   }
 }
 
+/* Manager overview: house chips with "… 2 more" after the last one */
+.house-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.house-chips .chips {
+  display: contents;
+}
+
+.chips-more {
+  padding: 0 6px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
 /* Technician · Work done: the "Still in progress" checkbox above Save */
 .check-option {
   display: flex;

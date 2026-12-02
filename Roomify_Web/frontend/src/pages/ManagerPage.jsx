@@ -27,7 +27,7 @@ function ManagerPage() {
   // so we filter on the id, not on the name.)
   const [house, setHouse] = useState(ALL_HOUSES)
   const [showFixed, setShowFixed] = useState(false)
-  // Only the first houses are shown as chips, the rest after "+ more"
+  // Only the first houses are shown as chips, all of them after a click on "All houses"
   const [allChips, setAllChips] = useState(false)
 
   const reports = data ? data.reports : []
@@ -35,7 +35,6 @@ function ManagerPage() {
   // The house chips: the first 2 (and the chosen one), or all of them
   const FIRST_HOUSES = 2
   const chipHouses = allChips ? houses : houses.filter((h, i) => i < FIRST_HOUSES || h.house_id === house)
-  const hiddenCount = houses.length - chipHouses.length
 
   const inHouse = reports.filter((r) => house === ALL_HOUSES || r.houseId === house)
   const openReports = inHouse.filter((r) => r.status !== 'fixed')
@@ -51,20 +50,30 @@ function ManagerPage() {
         title="Repairs in your houses."
         titleMuted="Newest reports at the top."
         side={
-          <ChipGroup
-            options={[
-              { value: ALL_HOUSES, label: 'All houses' },
-              ...chipHouses.map((h) => ({ value: h.house_id, label: h.address })),
-              ...(hiddenCount > 0 ? [{ value: 'more', label: '+ ' + hiddenCount + ' more' }] : []),
-              ...(allChips && houses.length > FIRST_HOUSES ? [{ value: 'less', label: 'Show less' }] : []),
-            ]}
-            value={house}
-            onChange={(value) => {
-              if (value === 'more') setAllChips(true)
-              else if (value === 'less') setAllChips(false)
-              else setHouse(value)
-            }}
-          />
+          <div className="house-chips">
+            <ChipGroup
+              options={[
+                { value: ALL_HOUSES, label: 'All houses' },
+                ...chipHouses.map((h) => ({ value: h.house_id, label: h.address })),
+                ...(allChips && houses.length > FIRST_HOUSES ? [{ value: 'less', label: 'Show less' }] : []),
+              ]}
+              value={house}
+              onChange={(value) => {
+                // "All houses" also opens the full list of house chips, "Show less" closes it
+                if (value === 'less') setAllChips(false)
+                else {
+                  setHouse(value)
+                  if (value === ALL_HOUSES) setAllChips(true)
+                }
+              }}
+            />
+            {/* A sign that there are more houses: opens the list too */}
+            {chipHouses.length < houses.length && (
+              <button className="link-button chips-more" onClick={() => setAllChips(true)}>
+                … {houses.length - chipHouses.length} more
+              </button>
+            )}
+          </div>
         }
       />
 
