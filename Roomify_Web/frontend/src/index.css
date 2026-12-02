@@ -2539,3 +2539,136 @@ textarea {
     background: linear-gradient(to right, var(--green-bg) 0%, var(--green-bg) 60%, #dcebcf 100%);
   }
 }
+
+/* Technician · Work done: the "Still in progress" checkbox above Save */
+.check-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.check-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--button);
+}
+
+/* Manager · Houses & team: add a tenant to a house by email */
+.add-tenant {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.add-tenant .row-sub {
+  margin: 2px 0 8px;
+}
+
+.add-tenant-fields {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.add-tenant-fields input {
+  flex: 1 1 220px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 14px;
+  background: var(--white);
+}
+
+.add-tenant-fields input.room-input {
+  flex: 0 1 120px;
+}
+
+/* Tenant: "Waiting for assignment" screen, until the manager adds them to a house */
+.waiting-page {
+  padding: 72px 24px 64px;
+  text-align: center;
+}
+
+.waiting-house {
+  display: block;
+  margin: 0 auto 28px;
+}
+
+.waiting-house rect {
+  fill: #ebe9e8;
+  stroke: #b9b6b2;
+  stroke-width: 1.5;
+}
+
+.waiting-house rect.waiting-window {
+  fill: #b5f07f;
+  stroke: none;
+}
+
+.waiting-page h1 {
+  margin: 0 0 12px;
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: -0.8px;
+}
+
+.waiting-text {
+  max-width: 380px;
+  margin: 0 auto 26px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.waiting-label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.waiting-email {
+  margin: 0 0 40px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.waiting-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.waiting-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #b9b6b2;
+  border-radius: 50%;
+}
+
+.step-dot.done {
+  border-color: var(--button);
+  background: var(--button);
+}
+
+.waiting-line {
+  width: 48px;
+  height: 1px;
+  background: #cfccc8;
+}
