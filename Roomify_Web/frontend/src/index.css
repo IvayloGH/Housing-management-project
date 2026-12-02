@@ -1548,6 +1548,102 @@ textarea {
   .card {
     padding: 20px 16px;
   }
+
+  /* Number cards: three small ones next to each other */
+  .grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-card {
+    min-height: 0;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .stat-card .status {
+    align-items: flex-start;
+    font-size: 13px;
+  }
+
+  .stat-card .dot {
+    margin-top: 4px;
+  }
+
+  .stat-number {
+    font-size: 32px;
+  }
+
+  /* Tables become cards: one block per row, the button on the right */
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table-fixed {
+    min-width: 0;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .table td {
+    padding: 2px 0;
+    border-top: none;
+  }
+
+  .table td.right {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+
+  .table td:empty {
+    display: none;
+  }
+
+  /* Rows: what doesn't fit goes to the next line instead of squeezing */
+  .card-head,
+  .list-row,
+  .row-right,
+  .add-row {
+    flex-wrap: wrap;
+  }
+
+  .card-link,
+  .card-note,
+  .row-actions,
+  .row-right > .status {
+    white-space: nowrap;
+  }
+
+  .add-row input {
+    flex-basis: 100%;
+  }
+
+  /* Text next to a button (You owe … PAY): the text takes the room, the button stays next to it */
+  .list-row > .row-text {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .row-actions,
+  .add-row .btn {
+    margin-left: auto;
+  }
+
+  .house-fields.two {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* =========================================================
@@ -2369,6 +2465,9 @@ textarea {
 body {
   padding-top: env(safe-area-inset-top);
 }
+.app-header {
+  top: env(safe-area-inset-top);
+}
 body::before {
   content: "";
   position: fixed;
@@ -2376,7 +2475,7 @@ body::before {
   left: 0;
   right: 0;
   height: env(safe-area-inset-top);
-  background: linear-gradient(to bottom, rgba(47, 93, 63, 0.55), #eff7e8);
+  background: linear-gradient(to bottom, #85a28b, #eff7e8);
   z-index: 1000;
 }
 /* login: the photo goes behind the clock */

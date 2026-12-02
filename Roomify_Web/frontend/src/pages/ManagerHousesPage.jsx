@@ -358,7 +358,6 @@ function ManagerHousesPage() {
             </div>
           ))}
 
-          <p className="row-sub">New technicians get their account from the Roomify team.</p>
         </section>
       </div>
 

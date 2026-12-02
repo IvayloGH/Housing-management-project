@@ -27,9 +27,15 @@ function ManagerPage() {
   // so we filter on the id, not on the name.)
   const [house, setHouse] = useState(ALL_HOUSES)
   const [showFixed, setShowFixed] = useState(false)
+  // Only the first houses are shown as chips, the rest after "+ more"
+  const [allChips, setAllChips] = useState(false)
 
   const reports = data ? data.reports : []
   const houses = data ? data.houses : []
+  // The house chips: the first 2 (and the chosen one), or all of them
+  const FIRST_HOUSES = 2
+  const chipHouses = allChips ? houses : houses.filter((h, i) => i < FIRST_HOUSES || h.house_id === house)
+  const hiddenCount = houses.length - chipHouses.length
 
   const inHouse = reports.filter((r) => house === ALL_HOUSES || r.houseId === house)
   const openReports = inHouse.filter((r) => r.status !== 'fixed')
@@ -48,10 +54,11 @@ function ManagerPage() {
           <ChipGroup
             options={[
               { value: ALL_HOUSES, label: 'All houses' },
-              ...houses.map((h) => ({ value: h.house_id, label: h.address })),
+              ...chipHouses.map((h) => ({ value: h.house_id, label: h.address })),
+              ...(hiddenCount > 0 ? [{ value: 'more', label: '+ ' + hiddenCount + ' more' }] : []),
             ]}
             value={house}
-            onChange={setHouse}
+            onChange={(value) => (value === 'more' ? setAllChips(true) : setHouse(value))}
           />
         }
       />
