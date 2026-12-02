@@ -62,8 +62,8 @@ Storage account → Static website: set **both** the index document and the **er
 
 ## 3. Accounts for testing
 
-- Tenants sign up on the website (Create an account): they join a house by typing its street and city
-  exactly as the manager saved it, e.g. `Kerkstraat 12` + `Eindhoven`.
+- Tenants sign up on the website (Create an account) and start without a house. Their property manager
+  adds them by email: Houses -> Edit -> Add a tenant.
 - Managers and technicians cannot sign up (security rule). Make them from the `backend` folder with the
   database settings in `.env`:
 

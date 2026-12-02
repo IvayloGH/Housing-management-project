@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import func, insert, select
+from sqlalchemy import insert, select
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import House, PropertyManager, Technician, Tenant, User
+from models import PropertyManager, Technician, Tenant, User
 from schemas import LoginRequest, RegisterRequest, TokenResponse, UserOut
 from security import create_access_token, get_current_user, hash_password, verify_password
 from password_policy import validate_password
@@ -37,21 +37,11 @@ def me(current_user: User = Depends(get_current_user)):
     return current_user
 
 
-def find_house(db: Session, street: str, city: str) -> House:
-    """'Join a house': the house whose address is "<street>, <city>" (not case sensitive)."""
-    address = f"{street.strip()}, {city.strip()}".lower()
-    house = db.scalar(select(House).where(func.lower(House.address) == address))
-    if house is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="We couldn't find a house at this address. Check it with your property manager.",
-        )
-    return house
-
-
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(data: RegisterRequest, db: Session = Depends(get_db)):
-    """Create an account and log in straight away. Tenants join their house by its address."""
+    """Create an account and log in straight away.
+
+    Tenants start without a house: a property manager adds them by email (POST /houses/{house_id}/tenants)."""
     password_errors = validate_password(data.password)
     if password_errors:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, password_errors)
@@ -59,19 +49,13 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     if db.scalar(select(User).where(User.email == data.email)) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "There is already an account with this email")
 
-    house = None
-    if data.role == "tenant":
-        if not data.street or not data.city:
-            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Tenants need the street and city of their house")
-        house = find_house(db, data.street, data.city)
-
     user = User(name=data.name, email=data.email, password_hash=hash_password(data.password), role=data.role)
     db.add(user)
     db.flush()  # now user.user_id exists, but nothing is saved yet
 
     # Every role also has a row in its own table
     if data.role == "tenant":
-        db.add(Tenant(user_id=user.user_id, house_id=house.house_id, room_number=data.room_number))
+        db.add(Tenant(user_id=user.user_id))
     elif data.role == "technician":
         # A plain INSERT of only these columns, so sign-up keeps working before
         # add_technician_availability.sql has been run (see services/technician_availability.py)

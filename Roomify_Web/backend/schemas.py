@@ -15,10 +15,6 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     role: RegisterRole = "tenant"
-    # Tenants only: the address of the house they live in (= "join a house")
-    street: str | None = Field(default=None, max_length=100)
-    city: str | None = Field(default=None, max_length=100)
-    room_number: str | None = Field(default=None, max_length=10)
     # Technicians only
     specialty: str | None = Field(default=None, max_length=100)
 
@@ -178,6 +174,12 @@ class ManagerOverview(BaseModel):
     tenants: int
     tickets_waiting: int      # OPEN: waiting for the manager to assign
     tickets_in_progress: int  # ASSIGNED or IN_PROGRESS
+
+
+class TenantAdd(BaseModel):
+    """Manager adds a tenant to a house. The tenant must already have an account with this email."""
+    email: EmailStr
+    room_number: str | None = Field(default=None, max_length=10)
 
 
 class TenantOut(BaseModel):
