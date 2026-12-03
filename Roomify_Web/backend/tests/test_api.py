@@ -11,35 +11,25 @@ def first_of_next_month() -> date:
     return date(today.year + (today.month == 12), today.month % 12 + 1, 1)
 
 
-# ---------- register / join a house ----------
+# ---------- register ----------
 
-def test_register_tenant_joins_house_by_address(client):
+def test_register_tenant_starts_without_a_house(client):
     response = client.post("/auth/register", json={
-        "name": "New Person", "email": "new@test.nl", "password": "longenough",
-        "role": "tenant", "street": "kerkstraat 12", "city": "EINDHOVEN", "room_number": "07",
+        "name": "New Person", "email": "new@test.nl", "password": "longenough", "role": "tenant",
     })
     assert response.status_code == 201
     token = response.json()["access_token"]
 
     profile = client.get("/users/me", headers={"Authorization": f"Bearer {token}"}).json()
     assert profile["role"] == "tenant"
-    assert profile["house_name"] == "Kerkstraat 12"
-    assert profile["room_number"] == "07"
-
-
-def test_register_with_unknown_address_is_refused(client):
-    response = client.post("/auth/register", json={
-        "name": "Lost", "email": "lost@test.nl", "password": "longenough",
-        "role": "tenant", "street": "Nowhere 1", "city": "Eindhoven",
-    })
-    assert response.status_code == 404
+    assert profile["house_id"] is None
+    assert client.get("/groceries", headers={"Authorization": f"Bearer {token}"}).status_code == 403
 
 
 def test_register_needs_unique_email_and_long_password(client):
-    home = {"role": "tenant", "street": "Kerkstraat 12", "city": "Eindhoven"}
-    taken = {"name": "X", "email": "user2@test.nl", "password": "longenough"} | home
+    taken = {"name": "X", "email": "user2@test.nl", "password": "longenough"}
     assert client.post("/auth/register", json=taken).status_code == 409
-    short = {"name": "X", "email": "x@test.nl", "password": "short"} | home
+    short = {"name": "X", "email": "x@test.nl", "password": "short"}
     assert client.post("/auth/register", json=short).status_code == 422
 
 
@@ -327,6 +317,62 @@ def test_face_status_without_face_table_says_not_available(client):
 def test_health_db(client):
     assert client.get("/health").json() == {"status": "ok"}
     assert client.get("/health/db").json() == {"database": "ok"}
+
+
+# ---------- manager adds a tenant to a house by email ----------
+
+def test_manager_adds_a_new_tenant_by_email(client):
+    token = client.post("/auth/register", json={
+        "name": "New Person", "email": "new@test.nl", "password": "longenough",
+    }).json()["access_token"]
+    added = client.post("/houses/1/tenants", json={"email": "new@test.nl", "room_number": "07"}, headers=as_user(MANAGER))
+    assert added.status_code == 201
+    assert added.json()["name"] == "New Person"
+    assert "New Person" in [x["name"] for x in client.get("/houses/1/tenants", headers=as_user(MANAGER)).json()]
+
+    me = {"Authorization": f"Bearer {token}"}
+    profile = client.get("/users/me", headers=me).json()
+    assert profile["house_name"] == "Kerkstraat 12"
+    assert profile["room_number"] == "07"
+    assert client.get("/groceries", headers=me).status_code == 200
+    assert "added to Kerkstraat 12" in client.get("/notifications", headers=me).json()[0]["message"]
+
+
+def test_removed_tenant_can_be_added_to_another_house(client):
+    client.delete(f"/houses/1/tenants/{ANA}", headers=as_user(MANAGER))
+    added = client.post("/houses/2/tenants", json={"email": f"user{ANA}@test.nl"}, headers=as_user(OTHER_MANAGER))
+    assert added.status_code == 201
+    assert client.get("/users/me", headers=as_user(ANA)).json()["house_name"] == "Domplein 1"
+
+
+def test_tenant_who_already_has_a_house_cannot_be_added(client):
+    refused = client.post("/houses/1/tenants", json={"email": f"user{ZED}@test.nl"}, headers=as_user(MANAGER))
+    assert refused.status_code == 409
+    assert client.get("/users/me", headers=as_user(ZED)).json()["house_name"] == "Domplein 1"
+
+
+def test_only_tenant_accounts_can_be_added(client):
+    unknown = client.post("/houses/1/tenants", json={"email": "nobody@test.nl"}, headers=as_user(MANAGER))
+    assert unknown.status_code == 404
+    technician = client.post("/houses/1/tenants", json={"email": f"user{TECH}@test.nl"}, headers=as_user(MANAGER))
+    assert technician.status_code == 404
+    not_an_email = client.post("/houses/1/tenants", json={"email": "ana"}, headers=as_user(MANAGER))
+    assert not_an_email.status_code == 422
+
+
+def test_only_the_houses_manager_can_add_tenants(client):
+    client.delete(f"/houses/1/tenants/{ANA}", headers=as_user(MANAGER))
+    ana = {"email": f"user{ANA}@test.nl"}
+    assert client.post("/houses/1/tenants", json=ana, headers=as_user(OTHER_MANAGER)).status_code == 404
+    assert client.post("/houses/99/tenants", json=ana, headers=as_user(MANAGER)).status_code == 404
+    assert client.post("/houses/1/tenants", json=ana, headers=as_user(TOM)).status_code == 403
+
+
+def test_house_cannot_be_edited_to_a_taken_address(client):
+    taken = client.put("/houses/1", json={"street": "domplein 1", "city": "UTRECHT"}, headers=as_user(MANAGER))
+    assert taken.status_code == 409
+    same = client.put("/houses/1", json={"street": "Kerkstraat 12", "city": "Eindhoven"}, headers=as_user(MANAGER))
+    assert same.status_code == 200   # saving without changing the address still works
 
 
 # ---------- manager removes a tenant from a house ----------

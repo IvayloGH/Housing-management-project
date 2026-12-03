@@ -2,6 +2,7 @@
 import { Navigate, Routes, Route } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import RequireRole from './components/RequireRole.jsx'
+import RequireHouse from './components/RequireHouse.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
@@ -61,10 +62,14 @@ function App() {
         <Route path="/face-setup" element={<FaceSetupPage />} />
 
         <Route element={<RequireRole role="tenant" />}>
-          <Route path="/tenant" element={<TenantPage />} />
-          <Route path="/tenant/schedule" element={<TenantSchedulePage />} />
-          <Route path="/tenant/groceries" element={<TenantGroceriesPage />} />
-          <Route path="/tenant/report" element={<TenantReportPage />} />
+          {/* These need a house: a tenant without one sees the waiting screen (RequireHouse) */}
+          <Route element={<RequireHouse />}>
+            <Route path="/tenant" element={<TenantPage />} />
+            <Route path="/tenant/schedule" element={<TenantSchedulePage />} />
+            <Route path="/tenant/groceries" element={<TenantGroceriesPage />} />
+            <Route path="/tenant/report" element={<TenantReportPage />} />
+          </Route>
+          {/* The profile works without a house (password, log out) */}
           <Route path="/tenant/profile" element={<TenantProfilePage />} />
         </Route>
 

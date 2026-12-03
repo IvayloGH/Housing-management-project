@@ -19,9 +19,6 @@ function RegisterPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [street, setStreet] = useState('')
-  const [city, setCity] = useState('')
-  const [room, setRoom] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -47,16 +44,8 @@ function RegisterPage() {
     setBusy(true)
 
     try {
-      // A house is found by its street + city.
-      // Only tenants can sign up themselves.
-      const newUser = await register({
-        name,
-        email,
-        password,
-        street,
-        city,
-        room
-      })
+      // Only tenants can sign up themselves. The property manager adds them to their house later.
+      const newUser = await register({ name, email, password })
 
       // NEW: Choose where to go after creating the account
       const destination = FACE_LOGIN_ENABLED && enableFaceLogin
@@ -139,30 +128,6 @@ function RegisterPage() {
           </section>
         )}
 
-        {/* Only tenants live in a house, so only they fill in an address */}
-        {role === 'tenant' && (
-          <section className="card">
-            <h2>Your address</h2>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="street">Street and house number</label>
-                <input id="street" placeholder="e.g. Kerkstraat 12" value={street}
-                  onChange={(e) => setStreet(e.target.value)} required />
-              </div>
-              <div className="field">
-                <label htmlFor="city">City</label>
-                <input id="city" placeholder="e.g. Eindhoven" value={city}
-                  onChange={(e) => setCity(e.target.value)} required />
-              </div>
-              <div className="field">
-                <label htmlFor="room">Room number</label>
-                <input id="room" placeholder="e.g. 06" value={room}
-                  onChange={(e) => setRoom(e.target.value)} required />
-              </div>
-            </div>
-          </section>
-        )}
-
         {/* Optional face recognition for every role, hidden until it works in the backend (see config.js) */}
         {FACE_LOGIN_ENABLED && (
           <section className="card">
@@ -201,7 +166,7 @@ function RegisterPage() {
         {role === 'tenant' && (
           <div>
             <button type="submit" className="btn" disabled={busy}>
-              {busy ? 'Creating your account…' : 'Enter household'}
+              {busy ? 'Creating your account…' : 'Create account'}
             </button>
           </div>
         )}

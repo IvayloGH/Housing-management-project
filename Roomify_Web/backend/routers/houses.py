@@ -10,7 +10,7 @@ from models import ChoreAssignment, Expense, ExpenseShare, House, MaintenanceTic
 from services.house_rooms import house_rooms, rooms_by_house, save_rooms
 from services.notification_service import notify
 from services.technician_availability import availability_of, availability_ready, undefer_availability
-from schemas import HouseOut, HouseSave, ManagerOverview, TechnicianOut, TenantOut
+from schemas import HouseOut, HouseSave, ManagerOverview, TechnicianOut, TenantAdd, TenantOut
 from security import require_role  # Eszter's
 
 router = APIRouter(prefix="/houses", tags=["Houses"])
@@ -114,6 +114,33 @@ def house_tenants(house_id: int, db: Session = Depends(get_db), user: User = Dep
     ]
 
 
+@router.post("/{house_id}/tenants", response_model=TenantOut, status_code=status.HTTP_201_CREATED)
+def add_tenant(
+    house_id: int,
+    data: TenantAdd,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role("property_manager")),
+):
+    """Manager: add a tenant to one of my houses by the email of their account."""
+    house = db.get(House, house_id)
+    if house is None or house.manager_id != user.user_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "House not found")
+
+    person = db.scalar(select(User).where(User.email == data.email, User.role == "tenant"))
+    tenant = db.get(Tenant, person.user_id) if person is not None else None
+    if tenant is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND,
+                            "There is no tenant account with this email. Ask them to sign up first.")
+    if tenant.house_id is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "This tenant already lives in a house")
+
+    tenant.house_id = house_id
+    tenant.room_number = data.room_number
+    notify(db, person.user_id, f"You were added to {house.name} by your property manager.")
+    db.commit()
+    return TenantOut(user_id=person.user_id, name=person.name, email=person.email, room_number=tenant.room_number)
+
+
 @router.delete("/{house_id}/tenants/{tenant_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_tenant(
     house_id: int,
@@ -182,9 +209,6 @@ def house_out(db: Session, house: House) -> HouseOut:
 def add_house(data: HouseSave, db: Session = Depends(get_db), user: User = Depends(require_role("property_manager"))):
     street, city = data.street.strip(), data.city.strip()
     house = House(manager_id=user.user_id, name=street, address=f"{street}, {city}")
-    address = f"{street}, {city}"
-    if db.scalar(select(House).where(func.lower(House.address) == address.lower())):
-        raise HTTPException(status.HTTP_409_CONFLICT, "This address is already registered by a property manager")
     db.add(house)
     db.commit()
     db.refresh(house)
@@ -204,8 +228,11 @@ def edit_house(
     if house is None or house.manager_id != user.user_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "House not found")
     street, city = data.street.strip(), data.city.strip()
+    address = f"{street}, {city}"
+    if db.scalar(select(House).where(func.lower(House.address) == address.lower(), House.house_id != house_id)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This address is already registered by a property manager")
     house.name = street
-    house.address = f"{street}, {city}"
+    house.address = address
     db.commit()
     db.refresh(house)
     if data.rooms is not None:

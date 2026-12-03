@@ -20,7 +20,8 @@ export async function login(email, password) {
 }
 
 // Create a new tenant account and log in straight away.
-// Tenants join their house by its address (street + city must match a house in Roomify).
+// A tenant signs up with only name, email and password. The property manager
+// adds them to their house later, by their email (Houses & team page).
 // Managers and technicians can't sign up themselves (backend/create_account.py makes them).
 export async function register(newUser) {
   if (newUser.password.length < 8) {
@@ -33,9 +34,6 @@ export async function register(newUser) {
       email: newUser.email.trim(),
       password: newUser.password,
       role: 'tenant',
-      street: newUser.street.trim() || null,
-      city: newUser.city.trim() || null,
-      room_number: newUser.room.trim() || null,
     },
   })
   saveToken(answer.access_token)

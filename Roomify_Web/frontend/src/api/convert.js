@@ -35,6 +35,7 @@ export function toReport(ticket, myUserId) {
     room: ticket.location || '',
     urgency: urgencyText[ticket.urgency],
     status: reportStatus[ticket.status],
+    statusCode: ticket.status, // all four stages, for the tenant's progress line (ReportStatus)
     reportedBy: firstName(ticket.reported_by_name),
     posted: dayText(ticket.created_at),
     technicianId: ticket.technician_id,

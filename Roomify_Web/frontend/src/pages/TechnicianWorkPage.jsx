@@ -43,6 +43,8 @@ function TechnicianWorkPage() {
   const savedNote = useRef(null)
 
   // The "Add finished work" form
+  // Off by default: saving marks the job as fixed. Ticked: the job stays in progress.
+  const [stillInProgress, setStillInProgress] = useState(false)
   const [date, setDate] = useState(todayText())
   const [text, setText] = useState('')
   const [formError, setFormError] = useState('')
@@ -75,13 +77,16 @@ function TechnicianWorkPage() {
         await addNote(selected.id, noteText)
         savedNote.current = { id: selected.id, text: noteText }
       }
-      // Writing down work means the job has started. Marking it "Fixed" is done on the
-      // My jobs page (the Status list there).
-      if (selected.status === 'New') {
+      if (!stillInProgress) {
+        // Normal case: the job is fixed and leaves the Requests list
+        await setJobStatus(selected.id, 'RESOLVED')
+      } else if (selected.status === 'New') {
+        // The technician has to come back: the job has started but is not fixed yet
         await setJobStatus(selected.id, 'IN_PROGRESS')
       }
       savedNote.current = null
       setText('')
+      setStillInProgress(false)
       setFormError('')
       setSelectedId(null)
       reload()
@@ -154,6 +159,15 @@ function TechnicianWorkPage() {
                     onChange={(e) => setText(e.target.value)}
                   />
                 </div>
+
+                <label className="check-option">
+                  <input
+                    type="checkbox"
+                    checked={stillInProgress}
+                    onChange={(e) => setStillInProgress(e.target.checked)}
+                  />
+                  Still in progress, I need to come back
+                </label>
 
                 {formError && <p className="error">{formError}</p>}
                 <button type="submit" className="btn btn-full" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>

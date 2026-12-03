@@ -64,6 +64,10 @@ export const editHouse = (houseId, street, city, rooms) =>
   api(`/houses/${houseId}`, { method: 'PUT', body: { street, city, rooms } })
 export const getTeam = () => api('/houses/team')
 export const getHouseTenants = (houseId) => api(`/houses/${houseId}/tenants`)
+// Puts a tenant who signed up into this house, found by their email.
+// NOT IN THE BACKEND YET: POST /houses/{id}/tenants  { email, room_number }
+export const addTenantByEmail = (houseId, email, roomNumber) =>
+  api(`/houses/${houseId}/tenants`, { method: 'POST', body: { email, room_number: roomNumber || null } })
 // Takes the tenant out of the house (their account and history stay)
 export const removeTenant = (houseId, tenantId) =>
   api(`/houses/${houseId}/tenants/${tenantId}`, { method: 'DELETE' })

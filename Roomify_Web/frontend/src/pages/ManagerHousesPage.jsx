@@ -3,7 +3,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import Icon from '../components/Icon.jsx'
 import housesPhoto from '../assets/building.jpg'
 import { useApi } from '../api/useApi.js'
-import { addHouse, editHouse, getHouses, getHouseTenants, getTeam, removeTenant } from '../api/roomify.js'
+import { addHouse, addTenantByEmail, editHouse, getHouses, getHouseTenants, getTeam, removeTenant } from '../api/roomify.js'
 
 const emptyHouse = { street: '', city: '', rooms: [] }
 
@@ -99,6 +99,11 @@ function ManagerHousesPage() {
   // The tenant you pressed the red cross for: the "Are you sure?" window is open while this is set
   const [removing, setRemoving] = useState(null)
   const [removeError, setRemoveError] = useState('')
+  // "Add a tenant": the email they signed up with, and their room
+  const [tenantEmail, setTenantEmail] = useState('')
+  const [tenantRoom, setTenantRoom] = useState('')
+  const [addTenantError, setAddTenantError] = useState('')
+  const [addingTenant, setAddingTenant] = useState(false)
 
   const houses = data ? data.houses : []
   const technicians = data ? data.team : []
@@ -114,7 +119,30 @@ function ManagerHousesPage() {
     }
   }
 
+  // Puts a tenant who signed up into the house you are editing
+  async function handleAddTenant() {
+    if (tenantEmail.trim() === '') {
+      setAddTenantError('Fill in the email the tenant signed up with.')
+      return
+    }
+    setAddTenantError('')
+    setAddingTenant(true)
+    try {
+      await addTenantByEmail(editingId, tenantEmail.trim(), tenantRoom.trim())
+      setTenantEmail('')
+      setTenantRoom('')
+      loadTenants(editingId)
+      reload() // the tenant count of the house changes
+    } catch (err) {
+      setAddTenantError(err.message)
+    }
+    setAddingTenant(false)
+  }
+
   function startEdit(house) {
+    setTenantEmail('')
+    setTenantRoom('')
+    setAddTenantError('')
     setEditingId(house.id)
     setEditForm({ street: house.street, city: house.city, rooms: house.rooms })
     setHouseError('')
@@ -232,6 +260,35 @@ function ManagerHousesPage() {
                       </button>
                     </div>
                   ))}
+
+                  {/* Add a tenant who signed up, by their email. (Inside the edit form, so no
+                      separate <form>: Enter in these boxes adds the tenant instead of saving the house.) */}
+                  <div className="add-tenant">
+                    <strong>Add a tenant</strong>
+                    <p className="row-sub">Use the email they signed up with.</p>
+                    <div className="add-tenant-fields">
+                      <input
+                        type="email"
+                        placeholder="name@example.com"
+                        aria-label="Email of the tenant"
+                        value={tenantEmail}
+                        onChange={(e) => setTenantEmail(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddTenant() } }}
+                      />
+                      <input
+                        placeholder="Room, e.g. 06"
+                        aria-label="Room number"
+                        className="room-input"
+                        value={tenantRoom}
+                        onChange={(e) => setTenantRoom(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddTenant() } }}
+                      />
+                      <button type="button" className="btn btn-small" onClick={handleAddTenant} disabled={addingTenant}>
+                        {addingTenant ? 'Adding…' : 'Add tenant'}
+                      </button>
+                    </div>
+                    {addTenantError && <p className="error">{addTenantError}</p>}
+                  </div>
                 </div>
               </form>
             ) : (
@@ -301,7 +358,6 @@ function ManagerHousesPage() {
             </div>
           ))}
 
-          <p className="row-sub">New technicians get their account from the Roomify team.</p>
         </section>
       </div>
 
