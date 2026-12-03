@@ -30,6 +30,7 @@ jobs:
           npm run build
         env:
           VITE_API_URL: https://student-housing-api-hffpfmcdbhe0b0b4.belgiumcentral-01.azurewebsites.net
+          VITE_FACE_LOGIN: 'true'
 
       - name: Upload to $web
         run: |
