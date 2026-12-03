@@ -172,12 +172,22 @@ function TenantReportPage() {
               <div>
                 <h3>Add a photo</h3>
                 <span className="row-actions">
+                  {/* Phones only (hidden on laptops in index.css): opens the camera straight away */}
                   <label className="btn btn-light btn-small file-button">
-                    <Icon name="camera" /> {photo ? 'Choose another photo' : 'Take or upload a photo'}
+                    <Icon name="camera" /> {photo ? 'Choose another photo' : 'Add a photo'}
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      capture="environment"
+                      onChange={handlePhoto}
+                      hidden
+                    />
+                  </label>
+                  {/* Phones and laptops: choose a photo that is already on the device */}
+                  <label className="btn btn-light btn-small file-button">
+                    <Icon name="image" /> {photo ? 'Choose another photo' : 'Choose a photo'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={handlePhoto}
                       hidden
                     />
