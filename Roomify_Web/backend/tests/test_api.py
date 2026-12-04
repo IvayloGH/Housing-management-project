@@ -368,6 +368,13 @@ def test_only_the_houses_manager_can_add_tenants(client):
     assert client.post("/houses/1/tenants", json=ana, headers=as_user(TOM)).status_code == 403
 
 
+def test_house_cannot_be_added_twice(client):
+    # Domplein 1, Utrecht already belongs to the other manager; capitals and spaces don't matter
+    taken = client.post("/houses", json={"street": " domplein 1 ", "city": "UTRECHT"}, headers=as_user(MANAGER))
+    assert taken.status_code == 409
+    assert len(client.get("/houses", headers=as_user(MANAGER)).json()) == 1   # nothing was saved
+
+
 def test_house_cannot_be_edited_to_a_taken_address(client):
     taken = client.put("/houses/1", json={"street": "domplein 1", "city": "UTRECHT"}, headers=as_user(MANAGER))
     assert taken.status_code == 409
