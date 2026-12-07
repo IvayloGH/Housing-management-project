@@ -208,7 +208,11 @@ def house_out(db: Session, house: House) -> HouseOut:
 @router.post("", response_model=HouseOut, status_code=status.HTTP_201_CREATED)
 def add_house(data: HouseSave, db: Session = Depends(get_db), user: User = Depends(require_role("property_manager"))):
     street, city = data.street.strip(), data.city.strip()
-    house = House(manager_id=user.user_id, name=street, address=f"{street}, {city}")
+    address = f"{street}, {city}"
+    # One house per address, so a tenant can never end up in the wrong house
+    if db.scalar(select(House).where(func.lower(House.address) == address.lower())):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This address is already registered by a property manager")
+    house = House(manager_id=user.user_id, name=street, address=address)
     db.add(house)
     db.commit()
     db.refresh(house)
