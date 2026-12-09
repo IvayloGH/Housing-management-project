@@ -1245,6 +1245,18 @@ td select,
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
 }
 
+/* Phones: the bell is not at the right edge, so pin the list to the screen edges */
+@media (max-width: 760px) {
+  .notification-panel {
+    position: fixed;
+    top: 56px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: none;
+  }
+}
+
 .notification-head {
   display: flex;
   align-items: center;
@@ -2502,4 +2514,21 @@ body:has(.login-page) {
 }
 body:has(.login-page)::before {
   display: none;
+}
+/* Shown only on phones and tablets (a finger, not a mouse), e.g. "Take a photo" on Report a problem.
+   Laptops can't open the camera from an upload button, so there it is hidden. */
+.phone-only {
+  display: none !important;
+}
+
+@media (pointer: coarse) {
+  .phone-only {
+    display: inline-flex !important;
+  }
+}
+
+/* Report a problem: the photo buttons go onto two lines on small phones */
+.step-row .row-actions {
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }

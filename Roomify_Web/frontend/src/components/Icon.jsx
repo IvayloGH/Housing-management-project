@@ -21,6 +21,13 @@ const paths = {
       <circle cx="12" cy="13.5" r="3.5" />
     </>
   ),
+  image: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="M20.5 16l-5-5-8 8" />
+    </>
+  ),
   house: (
     <>
       <path d="M3 11 12 4l9 7" />
